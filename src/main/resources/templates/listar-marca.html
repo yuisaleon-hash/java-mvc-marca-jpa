@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Marcas</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #fff; color: #222; padding: 40px; }
+        h1 { font-size: 2rem; font-weight: bold; margin-bottom: 24px; }
+
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .search-group { display: flex; gap: 8px; }
+        .search-group input {
+            width: 340px; padding: 10px 14px;
+            border: 1px solid #ccc; border-radius: 4px; font-size: 0.95rem; outline: none;
+        }
+        .search-group input:focus { border-color: #1a73e8; }
+
+        .btn-buscar {
+            padding: 10px 20px; background: #fff; color: #1a73e8;
+            border: 1px solid #1a73e8; border-radius: 4px; font-size: 0.95rem; cursor: pointer;
+        }
+        .btn-buscar:hover { background: #e8f0fe; }
+
+        .btn-nuevo {
+            padding: 10px 24px; background: #1a73e8; color: #fff;
+            border: none; border-radius: 4px; font-size: 0.95rem;
+            font-weight: bold; cursor: pointer; text-decoration: none;
+        }
+        .btn-nuevo:hover { background: #1558b0; }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { background: #222; color: #fff; }
+        th { padding: 14px 16px; text-align: left; font-size: 0.95rem; }
+        td { padding: 14px 16px; border-bottom: 1px solid #e0e0e0; font-size: 0.95rem; }
+        tbody tr:hover { background: #f5f5f5; }
+
+        .acciones { display: flex; gap: 8px; }
+        .btn-editar {
+            padding: 7px 16px; background: #f5a623; color: #fff;
+            border: none; border-radius: 4px; font-size: 0.85rem;
+            font-weight: bold; cursor: pointer; text-decoration: none;
+        }
+        .btn-editar:hover { background: #d4891a; }
+        .btn-eliminar {
+            padding: 7px 16px; background: #e53935; color: #fff;
+            border: none; border-radius: 4px; font-size: 0.85rem;
+            font-weight: bold; cursor: pointer;
+        }
+        .btn-eliminar:hover { background: #b71c1c; }
+        .empty { text-align: center; padding: 48px; color: #999; }
+    </style>
+</head>
+<body>
+
+<h1>Catálogo de Marcas</h1>
+
+<div class="top-bar">
+    <div class="search-group">
+        <input type="text" id="buscarInput" placeholder="Buscar por nombre..." oninput="filtrar()" />
+        <button class="btn-buscar" onclick="filtrar()">Buscar</button>
+    </div>
+    <a href="crear.html" class="btn-nuevo">Nueva Marca</a>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Precio</th>
+        <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody id="tablaBody">
+    <tr><td colspan="4" class="empty">Cargando...</td></tr>
+    </tbody>
+</table>
+
+<script>
+    const API = 'http://localhost:9000/marcas/api';
+    let todasLasMarcas = [];
+
+    async function cargarMarcas() {
+        try {
+            const res = await fetch(API);
+            todasLasMarcas = await res.json();
+            renderizar(todasLasMarcas);
+        } catch (e) {
+            document.getElementById('tablaBody').innerHTML =
+                '<tr><td colspan="4" class="empty">Error al conectar con el servidor.</td></tr>';
+        }
+    }
+
+    function renderizar(marcas) {
+        const tbody = document.getElementById('tablaBody');
+        if (marcas.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="empty">No hay marcas registradas.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = marcas.map(m => `
+            <tr>
+                <td>${m.id}</td>
+                <td>${m.nombre}</td>
+                <td>$${parseFloat(m.precio).toFixed(2)}</td>
+                <td>
+                    <div class="acciones">
+                        <a href="editar.html?id=${m.id}" class="btn-editar">Editar</a>
+                        <button class="btn-eliminar" onclick="eliminar(${m.id})">Eliminar</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function filtrar() {
+        const texto = document.getElementById('buscarInput').value.toLowerCase();
+        const filtradas = todasLasMarcas.filter(m => m.nombre.toLowerCase().includes(texto));
+        renderizar(filtradas);
+    }
+
+    async function eliminar(id) {
+        if (!confirm('¿Estás seguro de eliminar esta marca?')) return;
+        await fetch(`${API}/${id}`, { method: 'DELETE' });
+        cargarMarcas();
+    }
+
+    cargarMarcas();
+</script>
+</body>
+</html>

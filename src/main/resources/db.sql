@@ -1,22 +1,27 @@
--- Crear la base de datos
-CREATE DATABASE productos_db;
+-
+-- Crear base de datos (ejecutar solo si no existe)
+CREATE DATABASE marca_db;
 
 -- Conectarse a la base de datos
-\c productos_db
+\c marca_db;
 
--- Crear la tabla de productos
-CREATE TABLE productos (
-                           id SERIAL PRIMARY KEY,
-                           nombre VARCHAR(255) NOT NULL,
-                           descripcion TEXT,
-                           precio NUMERIC(10, 2) NOT NULL,
-                           stock INTEGER DEFAULT 0
+-- Crear tabla marca
+CREATE TABLE marca (
+                       id      SERIAL PRIMARY KEY,
+                       nombre  VARCHAR(100) NOT NULL,
+                       precio  DOUBLE PRECISION NOT NULL
 );
 
--- Insertar algunos datos de prueba
-INSERT INTO productos (nombre, descripcion, precio, stock) VALUES
-                                                               ('Laptop HP', 'Laptop HP Pavilion 15 pulgadas, 8GB RAM, 512GB SSD', 899.99, 10),
-                                                               ('Monitor LG', 'Monitor LG 24 pulgadas Full HD', 199.99, 15),
-                                                               ('Teclado Mecánico', 'Teclado mecánico RGB retroiluminado', 79.99, 20),
-                                                               ('Mouse Logitech', 'Mouse inalámbrico Logitech con sensor láser', 29.99, 30),
-                                                               ('Impresora Epson', 'Impresora multifuncional Epson EcoTank', 299.99, 5);
+-- ============================================
+--   DATOS DE PRUEBA
+-- ============================================
+
+INSERT INTO marca (nombre, precio) VALUES ('Samsung', 1500.00);
+INSERT INTO marca (nombre, precio) VALUES ('Apple', 2500.00);
+INSERT INTO marca (nombre, precio) VALUES ('Sony', 1200.00);
+INSERT INTO marca (nombre, precio) VALUES ('LG', 900.00);
+INSERT INTO marca (nombre, precio) VALUES ('Huawei', 1100.00);
+INSERT INTO marca (nombre, precio) VALUES ('Xiaomi', 800.00);
+INSERT INTO marca (nombre, precio) VALUES ('Lenovo', 950.00);
+INSERT INTO marca (nombre, precio) VALUES ('HP', 1050.00);
+
